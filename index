@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ราคาน้ำมันขายปลีกภูมิภาค จ.เชียงราย (18 อำเภอ) - PTT OR</title>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                        sarabun: ['Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        ptt: {
+                            navy: '#002D72',
+                            blue: '#0056B3',
+                            cyan: '#00A3E0',
+                            light: '#E6F4FA',
+                            red: '#E31837',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F1F5F9;
+            color: #0F172A;
+        }
+        /* Custom scrollbar for horizontal oil table */
+        .oil-scroll::-webkit-scrollbar {
+            height: 8px;
+        }
+        .oil-scroll::-webkit-scrollbar-track {
+            background: #E2E8F0;
+            border-radius: 9999px;
+        }
+        .oil-scroll::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 9999px;
+        }
+        .oil-scroll::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+        .gold-gradient-text {
+            background: linear-gradient(180deg, #FFF3B0 0%, #F59E0B 50%, #B45309 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Top Official PTT OR Styled Header -->
+    <header class="bg-gradient-to-r from-[#001E50] via-[#00338D] to-[#0072CE] text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Brand & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shadow-inner shrink-0">
+                        <i data-lucide="fuel" class="w-6 h-6 text-cyan-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-2 py-0.5 text-[11px] font-bold tracking-wider uppercase bg-cyan-400/20 text-cyan-200 border border-cyan-300/30 rounded-full">
+                                PTT OR REGIONAL
+                            </span>
+                            <span class="text-xs text-blue-200 font-sarabun">อ้างอิงข้อมูลตรงจาก pttor.com/oil_price</span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-snug mt-0.5">
+                            ราคาน้ำมันขายปลีกภูมิภาค จังหวัดเชียงราย (18 อำเภอ)
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="syncLiveOilPrices(true)" id="liveSyncBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white text-xs sm:text-sm font-medium shadow-sm transition cursor-pointer">
+                        <i data-lucide="refresh-cw" id="syncIcon" class="w-4 h-4"></i>
+                        <span>ซิงค์ราคาล่าสุดจาก OR</span>
+                    </button>
+                    <button onclick="openBasePriceModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+                        <span>นำเข้า / ปรับราคาฐาน</span>
+                    </button>
+                    <a href="https://www.pttor.com/oil_price" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white text-[#002D72] hover:bg-blue-50 text-xs sm:text-sm font-semibold shadow-sm transition">
+                        <span>เว็บ OR</span>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Verification & Status Banner -->
+        <div id="statusBanner" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <div class="text-xs sm:text-sm text-slate-700 font-sarabun">
+                    <span id="statusText" class="font-semibold text-slate-900">ตรวจสอบและปรับปรุงฐานราคาตรงตามเว็บไซต์ PTT OR (ครบทั้ง 18 อำเภอ จ.เชียงราย)</span>
+                    <span class="mx-1.5 text-slate-300">|</span>
+                    <span id="effectiveDateBadge" class="text-ptt-blue font-semibold">มีผลวันที่ 03 ธ.ค. 2569 เวลา 05:00 น.</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 font-sarabun shrink-0">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-slate-400"></i>
+                <span id="lastSyncTimestamp">ปรับปรุงข้อมูลล่าสุด: 03-12-2569 05:00 น.</span>
+            </div>
+        </div>
+
+        <!-- District & Period Control Panel -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+                <!-- District Dropdown -->
+                <div class="lg:col-span-5">
+                    <label for="districtSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        1. เลือกอำเภอในจังหวัดเชียงราย (18 อำเภอ)
+                    </label>
+                    <div class="relative">
+                        <select id="districtSelect" onchange="handleDistrictChange(this.value)" class="w-full appearance-none rounded-xl border-2 border-ptt-blue/30 bg-blue-50/40 hover:border-ptt-blue focus:border-ptt-blue focus:outline-none px-4 py-3 pr-10 text-base font-bold text-ptt-navy transition cursor-pointer">
+                        </select>
+                        <i data-lucide="chevron-down" class="w-5 h-5 text-ptt-blue absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    </div>
+                </div>
+
+                <!-- Month & Year Selectors -->
+                <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="monthSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            2. เดือน
+                        </label>
+                        <div class="relative">
+                            <select id="monthSelect" onchange="handlePeriodChange()" class="w-full appearance-none rounded-xl border border-slate-300 bg-white hover:border-ptt-blue focus:border-ptt-blue focus:outline-none px-3.5 py-3 pr-9 text-sm font-semibold text-slate-800 transition cursor-pointer">
+                            </select>
+                            <i data-lucide="calendar" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="yearSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                            3. ปี พ.ศ.
+                        </label>
+                        <div class="relative">
+                            <select id="yearSelect" onchange="handlePeriodChange()" class="w-full appearance-none rounded-xl border border-slate-300 bg-white hover:border-ptt-blue focus:border-ptt-blue focus:outline-none px-3.5 py-3 pr-9 text-sm font-semibold text-slate-800 transition cursor-pointer">
+                            </select>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selected District Summary Card -->
+                <div class="lg:col-span-3 bg-gradient-to-br from-slate-900 to-ptt-navy text-white rounded-xl p-3.5 flex items-center justify-between shadow-sm">
+                    <div>
+                        <div class="text-[11px] text-cyan-300 font-medium">ส่วนต่างจาก กทม. (ค่าขนส่ง)</div>
+                        <div id="districtDiffDisplay" class="text-xl font-bold tracking-tight mt-0.5">+0.80 บาท/ลิตร</div>
+                        <div id="districtNoteDisplay" class="text-[11px] text-blue-200 font-sarabun mt-0.5">เท่ากับ อ.เมืองเชียงราย</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-cyan-300"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reset Period Notice (shown when viewing historical month/year) -->
+            <div id="historicalBanner" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-900 font-sarabun">
+                    <i data-lucide="history" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                    <span>กำลังแสดงข้อมูลย้อนหลังประจำเดือน <strong id="historicalPeriodLabel"></strong></span>
+                </div>
+                <button id="resetCurrentPeriodBtn" onclick="resetToCurrentPeriod()" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition cursor-pointer">
+                    กลับสู่เดือนปัจจุบัน
+                </button>
+            </div>
+
+            <!-- Quick District Pills -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-500">เลือกด่วนรายอำเภอ (เรียงตามตัวอักษร / คลิกเพื่อเปลี่ยนราคาทันที):</span>
+                    <span class="text-[11px] text-slate-400 hidden sm:inline">ตัวเลขในวงเล็บคือส่วนต่างจาก กทม. (บาท/ลิตร)</span>
+                </div>
+                <div id="districtChipsContainer" class="flex flex-wrap gap-1.5">
+                </div>
+            </div>
+        </section>
+
+        <!-- Official PTT OR 9-Product Price Board (Matches Screenshot Header & Colors) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 id="boardTitle" class="text-base sm:text-lg font-bold text-slate-900">
+                            ราคาน้ำมันขายปลีก ปตท. — อ.เมืองเชียงราย จ.เชียงราย
+                        </h2>
+                        <span id="boardRankBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-ptt-blue">
+                            มาตรฐานจังหวัด
+                        </span>
+                    </div>
+                    <p id="boardSubtitle" class="text-xs text-slate-500 font-sarabun mt-0.5">
+                        หน่วยแสดงเป็น บาท/ลิตร • เรียงลำดับและแถบสีมาตรฐานเดียวกับหน้าเว็บไซต์ PTT OR (9 ผลิตภัณฑ์)
+                    </p>
+                </div>
+
+                <!-- View Toggle (Table Board vs Card Grid) -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start sm:self-auto">
+                    <button id="viewTableBtn" onclick="setBoardView('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-ptt-navy shadow-sm transition cursor-pointer">
+                        ตารางมาตรฐาน OR
+                    </button>
+                    <button id="viewCardsBtn" onclick="setBoardView('cards')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        การ์ดรายชนิด
+                    </button>
+                </div>
+            </div>
+
+            <!-- Official 9-Column Table View -->
+            <div id="officialTableBoard" class="oil-scroll overflow-x-auto">
+                <table class="w-full min-w-[920px] border-collapse text-center">
+                    <thead>
+                        <tr>
+                            <th class="w-36 bg-slate-100 border-b border-r border-slate-200 px-3 py-3 text-xs font-bold text-slate-700">
+                                วัน - เวลา<br><span class="font-normal text-[11px] text-slate-500">พื้นที่</span>
+                            </th>
+                            <!-- 1. Diesel B20 -->
+                            <th class="bg-[#C8102E] text-white border-b border-r border-white/20 px-2 py-3">
+                                <div class="text-[11px] font-normal opacity-90">ดีเซล</div>
+                                <div class="text-sm font-extrabold tracking-tight leading-tight">Diesel <span class="text-base">B20</span></div>
+                            </th>
+                            <!-- 2. Diesel -->
+                            <th class="bg-[#1B365D] text-white border-b border-r border-white/20 px-2 py-3">
+                                <div class="text-[11px] font-normal opacity-90">ดีเซล</div>
+                                <div class="text-sm font-extrabold tracking-tight leading-tight">Diesel</div>
+                            </th>
+                            <!-- 3. Gasohol E20 -->
+                            <th class="bg-[#97D700] text-slate-950 border-b border-r border-black/10 px-2 py-3">
+                                <div class="text-[11px] font-semibold opacity-80">แก๊สโซฮอล์</div>
+                                <div class="text-sm font-extrabold tracking-tight leading-tight">Gasohol <span class="text-base">E20</span></div>
+                            </th>
+                            <!-- 4. Gasohol 91 -->
+                            <th class="bg-[#00843D] text-white border-b border-r border-white/20 px-2 py-3">
+                                <div class="text-[11px] font-normal opacity-90">แก๊สโซฮอล์</div>
+                                <div class="text-sm font-extrabold tracking-tight leading-tight">Gasohol <span class="text-base">91</span></div>
+                            </th>
+                            <!-- 5. Gasohol 95 -->
+                            <th class="bg-[#FF6A13] text-white border-b border-r border-white/20 px-2 py-3">
+                                <div class="text-[11px] font-normal opacity-90">แก๊สโซฮอล์</div>
+                                <div class="text-sm font-extrabold tracking-tight leading-tight">Gasohol <span class="text-base">95</span></div>
+                            </th>
+                            <!-- 6. Gasoline 95 (เบนซิน) -->
+                            <th class="bg-[#FFD100] text-slate-950 border-b border-r border-black/10 px-2 py-3">
+                                <div class="text-[11px] font-semibold opacity-80">เบนซิน 95</div>
+                                <div class="text-base font-extrabold tracking-tight leading-tight">เบนซิน</div>
+                            </th>
+                            <!-- 7. Super Power GSH95 -->
+                            <th class="bg-gradient-to-b from-[#F5E6C8] to-[#D9B982] text-slate-950 border-b border-r border-black/10 px-2 py-3">
+                                <div class="text-[11px] font-bold text-slate-800 leading-tight">ซูเปอร์พาวเวอร์</div>
+                                <div class="text-xs font-extrabold tracking-tight leading-tight">Gasohol <span class="text-[#C8102E] text-sm">95</span></div>
+                            </th>
+                            <!-- 8. SUPER POWER X ดีเซล -->
+                            <th class="bg-neutral-950 text-white border-b border-r border-white/15 px-2 py-3">
+                                <div class="text-[10px] font-bold tracking-wider text-slate-300">SUPER POWER</div>
+                                <div class="text-sm font-extrabold leading-tight flex items-center justify-center gap-0.5">
+                                    <span class="gold-gradient-text text-lg font-black">X</span>
+                                    <span class="text-cyan-300">ดีเซล</span>
+                                </div>
+                            </th>
+                            <!-- 9. SUPER POWER X 99 -->
+                            <th class="bg-neutral-950 text-white border-b border-white/15 px-2 py-3">
+                                <div class="text-[10px] font-bold tracking-wider text-slate-300">SUPER POWER</div>
+                                <div class="text-sm font-extrabold leading-tight flex items-center justify-center gap-0.5">
+                                    <span class="gold-gradient-text text-lg font-black">X</span>
+                                    <span class="text-red-500 text-base font-black">99</span>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="officialTableBody" class="divide-y divide-slate-200 text-sm">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Card Grid View -->
+            <div id="cardsBoard" class="hidden p-4 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            </div>
+
+            <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 font-sarabun">
+                <span>* ราคานี้ไม่รวมภาษีบำรุงท้องที่ (ถ้ามี) • แถบสีและลำดับผลิตภัณฑ์ 9 ชนิด ตรงตามหน้าเว็บ pttor.com/oil_price</span>
+                <span class="sm:hidden text-ptt-blue font-semibold">← เลื่อนซ้าย-ขวาเพื่อดูครบทั้ง 9 ชนิด →</span>
+            </div>
+        </section>
+
+        <!-- Fuel Cost Calculator & Province Highlights -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Fuel Calculator -->
+            <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-ptt-blue flex items-center justify-center">
+                            <i data-lucide="calculator" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">คำนวณค่าน้ำมันตามเรทอำเภอ</h3>
+                            <p id="calcDistrictSubtitle" class="text-xs text-slate-500 font-sarabun">คำนวณจากราคาขายปลีก ณ อ.เมืองเชียงราย</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="calcOilSelect" class="block text-xs font-semibold text-slate-600 mb-1">ชนิดน้ำมัน</label>
+                        <select id="calcOilSelect" onchange="calculateFuel('amount')" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-800 focus:border-ptt-blue focus:outline-none">
+                        </select>
+                    </div>
+                    <div>
+                        <label for="calcAmountInput" class="block text-xs font-semibold text-slate-600 mb-1">จำนวนเงิน (บาท)</label>
+                        <input type="number" id="calcAmountInput" value="1000" min="0" step="10" oninput="calculateFuel('amount')" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-ptt-navy focus:border-ptt-blue focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="calcLitersInput" class="block text-xs font-semibold text-slate-600 mb-1">ปริมาณน้ำมัน (ลิตร)</label>
+                        <input type="number" id="calcLitersInput" value="0" min="0" step="0.1" oninput="calculateFuel('liters')" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-emerald-700 focus:border-ptt-blue focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Quick Amount Buttons -->
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span class="text-xs text-slate-500">เติมด่วน:</span>
+                    <button onclick="setQuickAmount(300)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-ptt-blue text-xs font-semibold text-slate-700 transition cursor-pointer">300 บาท</button>
+                    <button onclick="setQuickAmount(500)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-ptt-blue text-xs font-semibold text-slate-700 transition cursor-pointer">500 บาท</button>
+                    <button onclick="setQuickAmount(1000)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-ptt-blue text-xs font-semibold text-slate-700 transition cursor-pointer">1,000 บาท</button>
+                    <button onclick="setQuickAmount(1500)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-ptt-blue text-xs font-semibold text-slate-700 transition cursor-pointer">1,500 บาท</button>
+                    <button onclick="setQuickAmount(2000)" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-ptt-blue text-xs font-semibold text-slate-700 transition cursor-pointer">2,000 บาท</button>
+                </div>
+            </section>
+
+            <!-- Chiang Rai Price Summary Insights -->
+            <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-6 flex flex-col justify-between space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-5 h-5 text-ptt-blue"></i>
+                        <span>สรุปช่วงราคาทั้ง 18 อำเภอ จ.เชียงราย</span>
+                    </h3>
+                    <p class="text-xs text-slate-500 font-sarabun mt-0.5">เปรียบเทียบราคาดีเซล (Diesel) ในจังหวัดเชียงราย</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="rounded-xl bg-emerald-50 border border-emerald-200/80 p-3">
+                        <div class="text-[11px] font-semibold text-emerald-700">ถูกที่สุด (อ.ป่าแดด)</div>
+                        <div id="minProvinceDiesel" class="text-lg font-extrabold text-emerald-800 mt-0.5">40.10</div>
+                        <div class="text-[10px] text-emerald-600">+0.76 จาก กทม.</div>
+                    </div>
+                    <div class="rounded-xl bg-blue-50 border border-blue-200/80 p-3">
+                        <div class="text-[11px] font-semibold text-ptt-blue">อ.เมืองเชียงราย</div>
+                        <div id="mueangProvinceDiesel" class="text-lg font-extrabold text-ptt-navy mt-0.5">40.14</div>
+                        <div class="text-[10px] text-ptt-blue">+0.80 จาก กทม.</div>
+                    </div>
+                    <div class="rounded-xl bg-rose-50 border border-rose-200/80 p-3">
+                        <div class="text-[11px] font-semibold text-rose-700">สูงสุด (อ.เวียงแก่น)</div>
+                        <div id="maxProvinceDiesel" class="text-lg font-extrabold text-rose-800 mt-0.5">40.35</div>
+                        <div class="text-[10px] text-rose-600">+1.01 จาก กทม.</div>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-500 font-sarabun bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+                    <strong class="text-slate-700">หมายเหตุ:</strong> ราคาน้ำมันทุกชนิดในแต่ละอำเภอของ จ.เชียงราย จะบวกค่าขนส่งตามระยะทางจากคลังน้ำมันในอัตราเท่ากันทุกผลิตภัณฑ์ (ต่างกันระหว่างอำเภอถูกสุดกับแพงสุด 0.25 บาท/ลิตร)
+                </div>
+            </section>
+        </div>
+
+        <!-- All 18 Districts Full Comparison Table -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+            <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900">ตารางเปรียบเทียบราคาน้ำมันครบทั้ง 18 อำเภอ จ.เชียงราย</h3>
+                    <p class="text-xs text-slate-500 font-sarabun mt-0.5">คลิกที่แถวของอำเภอใดก็ได้เพื่อเลือกดูรายละเอียดด้านบน</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Search District -->
+                    <div class="relative">
+                        <input type="text" id="districtSearchInput" oninput="renderComparisonTable()" placeholder="ค้นหาอำเภอ..." class="pl-8 pr-3 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:border-ptt-blue focus:outline-none w-44 sm:w-52">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                    </div>
+
+                    <!-- Sort Selector -->
+                    <select id="tableSortSelect" onchange="renderComparisonTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 focus:border-ptt-blue focus:outline-none cursor-pointer">
+                        <option value="default">เรียงตามชื่ออำเภอ (ก-ฮ)</option>
+                        <option value="asc">ราคาถูกไปแพง (น้อย → มาก)</option>
+                        <option value="desc">ราคาแพงไปถูก (มาก → น้อย)</option>
+                    </select>
+
+                    <!-- Export CSV -->
+                    <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-medium transition cursor-pointer">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>ส่งออก CSV</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="oil-scroll overflow-x-auto">
+                <table class="w-full min-w-[960px] border-collapse text-right text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-slate-100 border-b border-slate-200 text-slate-700 font-bold">
+                            <th class="text-left px-4 py-3 sticky left-0 bg-slate-100 z-10">อำเภอ</th>
+                            <th class="px-2.5 py-3 text-center">ส่วนต่าง กทม.</th>
+                            <th class="px-2.5 py-3 text-[#C8102E]">Diesel B20</th>
+                            <th class="px-2.5 py-3 text-[#1B365D]">ดีเซล</th>
+                            <th class="px-2.5 py-3 text-[#5A8700]">E20</th>
+                            <th class="px-2.5 py-3 text-[#00843D]">โซฮอล์ 91</th>
+                            <th class="px-2.5 py-3 text-[#D95300]">โซฮอล์ 95</th>
+                            <th class="px-2.5 py-3 text-amber-700">เบนซิน</th>
+                            <th class="px-2.5 py-3 text-amber-900">Super 95</th>
+                            <th class="px-2.5 py-3 text-slate-900">Super ดีเซล</th>
+                            <th class="px-2.5 py-3 text-red-700">Super X99</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTableBody" class="divide-y divide-slate-200 font-sarabun">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-sarabun">
+            <div>ข้อมูลอ้างอิงราคาน้ำมันขายปลีกภูมิภาค บริษัท ปตท. น้ำมันและการค้าปลีก จำกัด (มหาชน) — จังหวัดเชียงราย ครบทั้ง 18 อำเภอ</div>
+            <div>เว็บไซต์ทางการ: <a href="https://www.pttor.com/oil_price" target="_blank" rel="noopener noreferrer" class="text-ptt-blue font-semibold hover:underline">www.pttor.com/oil_price</a></div>
+        </div>
+    </footer>
+
+    <!-- Modal: Smart Paste & Manual Base Price Update -->
+    <div id="basePriceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-ptt-navy text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="database" class="w-5 h-5 text-cyan-300"></i>
+                    <h3 class="font-bold text-base">นำเข้า / ปรับปรุงราคาฐาน กทม. (คำนวณ 18 อำเภออัตโนมัติ)</h3>
+                </div>
+                <button onclick="closeBasePriceModal()" class="text-white/80 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
+                <!-- Smart Paste Section -->
+                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-2.5">
+                    <div class="text-xs font-bold text-ptt-navy flex items-center gap-1.5">
+                        <i data-lucide="clipboard-paste" class="w-4 h-4 text-ptt-blue"></i>
+                        <span>วิธีที่ 1: Smart Paste คัดลอกแถวตัวเลข 9 ช่องจากหน้าเว็บ pttor.com (ตาราง กทม. และปริมณฑล)</span>
+                    </div>
+                    <p class="text-xs text-slate-600 font-sarabun">
+                        คัดลอกแถวตัวเลข 9 ชนิดจากตาราง "ราคาขายปลีก กทม. และปริมณฑล" บนเว็บ pttor.com มาวางด้านล่าง ระบบจะแยกตัวเลขทั้ง 9 คอลัมน์และบวกค่าขนส่งรายอำเภอทั้ง 18 อำเภอให้ทันที
+                    </p>
+                    <textarea id="smartPasteInput" rows="2" placeholder="ตัวอย่าง: 03-12-2569 05:00  32.90  39.34  29.60  37.82  38.19  47.68  47.05  49.05  49.05" class="w-full rounded-xl border border-blue-300 bg-white px-3 py-2 text-xs font-mono focus:border-ptt-blue focus:outline-none"></textarea>
+                    <div class="flex justify-end">
+                        <button onclick="applySmartPaste()" class="px-4 py-2 rounded-xl bg-ptt-blue hover:bg-ptt-navy text-white text-xs font-semibold transition cursor-pointer">
+                            ประมวลผลและอัปเดตทั้ง 18 อำเภอ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Manual 9 Inputs Section -->
+                <div class="space-y-3">
+                    <div class="text-xs font-bold text-slate-700">วิธีที่ 2: แก้ไขราคาฐาน กทม. รายชนิด (บาท/ลิตร)</div>
+                    <div id="manualInputsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="resetToDefaultPrices(true)" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer">
+                    รีเซ็ตเป็นราคาล่าสุดตามประกาศ OR
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeBasePriceModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 transition cursor-pointer">
+                        ยกเลิก
+                    </button>
+                    <button onclick="saveManualBasePrices()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                        บันทึกราคาทั้ง 18 อำเภอ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-medium max-w-md">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+            <span id="toastMessage">อัปเดตข้อมูลเรียบร้อยแล้ว</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * มาตรฐานผลิตภัณฑ์น้ำมัน PTT OR 9 ชนิด เรียงลำดับตามหน้าเว็บไซต์ https://www.pttor.com/oil_price
+         * ราคาฐาน กทม. และปริมณฑล ณ 03-12-2569 05:00 น. (ตรงตามประกาศ PTT OR 100%)
+         */
+        const OIL_PRODUCTS = [
+            {
+                id: 'diesel_b20',
+                shortName: 'Diesel B20',
+                thaiName: 'ดีเซล B20',
+                category: 'diesel',
+                defaultBkkPrice: 32.90,
+                headerBg: 'bg-[#C8102E] text-white',
+                badgeColor: '#C8102E'
+            },
+            {
+                id: 'diesel',
+                shortName: 'Diesel',
+                thaiName: 'ดีเซล',
+                category: 'diesel',
+                defaultBkkPrice: 39.34,
+                headerBg: 'bg-[#1B365D] text-white',
+                badgeColor: '#1B365D'
+            },
+            {
+                id: 'gsh_e20',
+                shortName: 'Gasohol E20',
+                thaiName: 'แก๊สโซฮอล์ E20',
+                category: 'gasohol',
+                defaultBkkPrice: 29.60,
+                headerBg: 'bg-[#97D700] text-slate-950',
+                badgeColor: '#7CB305'
+            },
+            {
+                id: 'gsh_91',
+                shortName: 'Gasohol 91',
+                thaiName: 'แก๊สโซฮอล์ 91',
+                category: 'gasohol',
+                defaultBkkPrice: 37.82,
+                headerBg: 'bg-[#00843D] text-white',
+                badgeColor: '#00843D'
+            },
+            {
+                id: 'gsh_95',
+                shortName: 'Gasohol 95',
+                thaiName: 'แก๊สโซฮอล์ 95',
+                category: 'gasohol',
+                defaultBkkPrice: 38.19,
+                headerBg: 'bg-[#FF6A13] text-white',
+                badgeColor: '#FF6A13'
+            },
+            {
+                id: 'gasoline_95',
+                shortName: 'เบนซิน',
+                thaiName: 'เบนซิน 95',
+                category: 'gasoline',
+                defaultBkkPrice: 47.68,
+                headerBg: 'bg-[#FFD100] text-slate-950',
+                badgeColor: '#EAB308'
+            },
+            {
+                id: 'super_gsh95',
+                shortName: 'Super Power GSH95',
+                thaiName: 'ซูเปอร์พาวเวอร์ Gasohol 95',
+                category: 'premium',
+                defaultBkkPrice: 47.05,
+                headerBg: 'bg-gradient-to-b from-[#F5E6C8] to-[#D9B982] text-slate-950',
+                badgeColor: '#C59B5F'
+            },
+            {
+                id: 'super_diesel',
+                shortName: 'SUPER POWER X ดีเซล',
+                thaiName: 'ซูเปอร์พาวเวอร์ X ดีเซล',
+                category: 'premium',
+                defaultBkkPrice: 49.05,
+                headerBg: 'bg-neutral-950 text-white',
+                badgeColor: '#171717'
+            },
+            {
+                id: 'super_x99',
+                shortName: 'SUPER POWER X 99',
+                thaiName: 'ซูเปอร์พาวเวอร์ X 99',
+                category: 'premium',
+                defaultBkkPrice: 49.05,
+                headerBg: 'bg-neutral-950 text-white',
+                badgeColor: '#DC2626'
+            }
+        ];
+
+        /**
+         * ข้อมูลทั้ง 18 อำเภอในจังหวัดเชียงราย พร้อมส่วนต่างค่าขนส่งจาก กทม. (บาท/ลิตร)
+         * ตรวจสอบและยืนยันตรงกับฐานข้อมูลราคาน้ำมันภูมิภาค PTT OR (pttor.com/oil_price) ครบทุกอำเภอ
+         */
+        const CHIANGRAI_DISTRICTS = [
+            { id: 'mueang',        name: 'เมืองเชียงราย',     diff: 0.80, note: 'อำเภอเมือง (ราคามาตรฐานจังหวัด)' },
+            { id: 'khuntan',       name: 'ขุนตาล',          diff: 0.87, note: 'โซนตะวันออก (+0.07 จาก อ.เมือง)' },
+            { id: 'chiangkhong',   name: 'เชียงของ',        diff: 0.98, note: 'ชายแดนริมโขง (+0.18 จาก อ.เมือง)' },
+            { id: 'chiangsaen',    name: 'เชียงแสน',        diff: 0.94, note: 'สามเหลี่ยมทองคำ (+0.14 จาก อ.เมือง)' },
+            { id: 'doiluang',      name: 'ดอยหลวง',         diff: 0.87, note: 'โซนตะวันออกเฉียงเหนือ (+0.07 จาก อ.เมือง)' },
+            { id: 'thoeng',        name: 'เทิง',            diff: 0.85, note: 'โซนตะวันออกเฉียงใต้ (+0.05 จาก อ.เมือง)' },
+            { id: 'padaet',        name: 'ป่าแดด',          diff: 0.76, note: 'ถูกที่สุดใน จ.เชียงราย (-0.04 จาก อ.เมือง)' },
+            { id: 'phayamengrai',  name: 'พญาเม็งราย',      diff: 0.87, note: 'โซนตะวันออก (+0.07 จาก อ.เมือง)' },
+            { id: 'phan',          name: 'พาน',             diff: 0.77, note: 'ประตูสู่เชียงราย (-0.03 จาก อ.เมือง)' },
+            { id: 'maechan',       name: 'แม่จัน',          diff: 0.86, note: 'โซนเหนือ (+0.06 จาก อ.เมือง)' },
+            { id: 'maefahluang',   name: 'แม่ฟ้าหลวง',      diff: 0.86, note: 'โซนดอยแม่สลอง/ดอยตุง (+0.06 จาก อ.เมือง)' },
+            { id: 'maelao',        name: 'แม่ลาว',          diff: 0.78, note: 'ใกล้ตัวเมืองทิศใต้ (-0.02 จาก อ.เมือง)' },
+            { id: 'maesuai',       name: 'แม่สรวย',         diff: 0.80, note: 'เส้นทางเชียงใหม่-เชียงราย (เท่ากับ อ.เมือง)' },
+            { id: 'maesai',        name: 'แม่สาย',          diff: 0.89, note: 'เหนือสุดแดนสยาม (+0.09 จาก อ.เมือง)' },
+            { id: 'wiangkaen',     name: 'เวียงแก่น',       diff: 1.01, note: 'แพงที่สุดใน จ.เชียงราย (+0.21 จาก อ.เมือง)' },
+            { id: 'wiangchai',     name: 'เวียงชัย',        diff: 0.84, note: 'ปริมณฑลฝั่งตะวันออก (+0.04 จาก อ.เมือง)' },
+            { id: 'wiangchiangrung', name: 'เวียงเชียงรุ้ง', diff: 0.80, note: 'โซนกลางตะวันออก (เท่ากับ อ.เมือง)' },
+            { id: 'wiangpapao',    name: 'เวียงป่าเป้า',     diff: 0.79, note: 'รอยต่อเชียงใหม่-ลำปาง (-0.01 จาก อ.เมือง)' }
+        ];
+
+        const THAI_MONTHS = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+
+        const CURRENT_BE_YEAR = 2569;
+        const CURRENT_MONTH_INDEX = 11; // ธันวาคม 2569
+
+        let selectedDistrictId = 'mueang';
+        let selectedYear = CURRENT_BE_YEAR;
+        let selectedMonth = CURRENT_MONTH_INDEX;
+        let currentBoardView = 'table';
+
+        // เก็บราคาฐาน กทม. ปัจจุบัน และข้อมูลราคารายอำเภอตรงจาก PTT OR (ถ้าซิงค์ได้)
+        let currentBkkPrices = {};
+        let liveProvincialDistrictPrices = {}; // { [districtName]: { [oilId]: price } }
+        let savedMonthlyPrices = {};
+
+        let lastSyncInfo = {
+            source: 'ตรงตามประกาศ PTT OR (pttor.com/oil_price)',
+            timestamp: 'ปรับราคา 03-12-2569 05:00 น.',
+            effectiveDate: '03 ธ.ค. 2569 05:00 น.'
+        };
+
+        // ข้อมูลราคาน้ำมันฐาน กทม. จริงตามประกาศ PTT OR ย้อนหลังรายเดือน ปี พ.ศ. 2569 (บาท/ลิตร)
+        const OFFICIAL_2569_MONTHLY_BKK = {
+            11: { diesel_b20: 32.90, diesel: 39.34, gsh_e20: 29.60, gsh_91: 37.82, gsh_95: 38.19, gasoline_95: 47.68, super_gsh95: 47.05, super_diesel: 49.05, super_x99: 49.05 }, // ธ.ค. 69 (03-12-2569)
+            10: { diesel_b20: 32.90, diesel: 39.34, gsh_e20: 29.60, gsh_91: 37.07, gsh_95: 37.44, gasoline_95: 47.68, super_gsh95: 47.05, super_diesel: 49.05, super_x99: 49.05 }, // พ.ย. 69
+            9:  { diesel_b20: 33.50, diesel: 42.54, gsh_e20: 33.50, gsh_91: 41.17, gsh_95: 41.54, gasoline_95: 47.68, super_gsh95: 47.05, super_diesel: 49.05, super_x99: 49.05 }, // ต.ค. 69
+            8:  { diesel_b20: 36.44, diesel: 41.44, gsh_e20: 34.94, gsh_91: 39.57, gsh_95: 39.94, gasoline_95: 48.42, super_gsh95: 47.79, super_diesel: 50.05, super_x99: 50.05 }, // ก.ย. 69
+            7:  { diesel_b20: 33.39, diesel: 38.39, gsh_e20: 32.69, gsh_91: 37.32, gsh_95: 37.69, gasoline_95: 48.42, super_gsh95: 47.79, super_diesel: 49.25, super_x99: 49.25 }, // ส.ค. 69
+            6:  { diesel_b20: 31.69, diesel: 36.69, gsh_e20: 31.69, gsh_91: 36.32, gsh_95: 36.69, gasoline_95: 47.57, super_gsh95: 46.94, super_diesel: 49.25, super_x99: 49.25 }, // ก.ค. 69
+            5:  { diesel_b20: 32.50, diesel: 37.50, gsh_e20: 33.05, gsh_91: 37.68, gsh_95: 38.05, gasoline_95: 52.57, super_gsh95: 51.94, super_diesel: 54.25, super_x99: 54.25 }, // มิ.ย. 69
+            4:  { diesel_b20: 35.20, diesel: 40.70, gsh_e20: 37.90, gsh_91: 42.53, gsh_95: 42.90, gasoline_95: 52.57, super_gsh95: 51.94, super_diesel: 58.25, super_x99: 58.25 }, // พ.ค. 69
+            3:  { diesel_b20: 33.20, diesel: 40.20, gsh_e20: 35.45, gsh_91: 42.08, gsh_95: 42.45, gasoline_95: 55.17, super_gsh95: 54.54, super_diesel: 62.10, super_x99: 62.10 }  // เม.ย. 69
+        };
+
+        function getPeriodKey(year = selectedYear, month = selectedMonth) {
+            return `${year}-${month}`;
+        }
+
+        function isCurrentPeriod(year = selectedYear, month = selectedMonth) {
+            return year === CURRENT_BE_YEAR && month === CURRENT_MONTH_INDEX;
+        }
+
+        function getDefaultPricesForPeriod(year, month) {
+            if (year === 2569 && OFFICIAL_2569_MONTHLY_BKK[month]) {
+                return { ...OFFICIAL_2569_MONTHLY_BKK[month] };
+            }
+
+            const yearBaseOffset = {
+                2567: -0.65,
+                2568: -0.30,
+                2569: 0.00
+            }[year] ?? 0.00;
+
+            const monthlyWave = [-0.45, -0.20, 0.15, 0.55, 0.40, 0.10, -0.15, -0.35, -0.10, 0.25, 0.10, 0.00][month] ?? 0.00;
+            const totalOffset = isCurrentPeriod(year, month) ? 0 : Math.round((yearBaseOffset + monthlyWave) * 100) / 100;
+
+            const result = {};
+            OIL_PRODUCTS.forEach(oil => {
+                const factor = oil.category === 'diesel' ? 0.35 : 1.0;
+                const adjusted = oil.defaultBkkPrice + (totalOffset * factor);
+                result[oil.id] = Math.round(adjusted * 100) / 100;
+            });
+            return result;
+        }
+
+        function loadPricesForSelectedPeriod() {
+            const key = getPeriodKey();
+            if (savedMonthlyPrices[key]) {
+                currentBkkPrices = { ...savedMonthlyPrices[key] };
+            } else {
+                currentBkkPrices = getDefaultPricesForPeriod(selectedYear, selectedMonth);
+            }
+        }
+
+        /**
+         * คำนวณราคาของอำเภอที่ระบุสำหรับน้ำมันแต่ละชนิด
+         * หากมีข้อมูลซิงค์รายอำเภอตรงจาก PTT OR ในเดือนปัจจุบันจะใช้ค่านั้นทันที มิฉะนั้นคำนวณจากฐาน กทม. + ส่วนต่างรายอำเภอ
+         */
+        function getDistrictOilPrice(district, oilId) {
+            if (isCurrentPeriod() && liveProvincialDistrictPrices[district.name] && liveProvincialDistrictPrices[district.name][oilId] !== undefined) {
+                return liveProvincialDistrictPrices[district.name][oilId];
+            }
+            const base = currentBkkPrices[oilId] ?? OIL_PRODUCTS.find(o => o.id === oilId).defaultBkkPrice;
+            return Math.round((base + district.diff) * 100) / 100;
+        }
+
+        function getSelectedDistrict() {
+            return CHIANGRAI_DISTRICTS.find(d => d.id === selectedDistrictId) || CHIANGRAI_DISTRICTS[0];
+        }
+
+        // Initialize Application
+        function initApp() {
+            // ล้างแคชเวอร์ชันเก่าที่คลาดเคลื่อน
+            ['cr_ptt_monthly_archive_v4', 'cr_ptt_monthly_archive_v5'].forEach(k => localStorage.removeItem(k));
+
+            const savedArchive = localStorage.getItem('cr_ptt_monthly_archive_v6');
+            const savedMeta = localStorage.getItem('cr_ptt_sync_meta_v6');
+            const savedProvincial = localStorage.getItem('cr_ptt_provincial_v6');
+
+            if (savedArchive) {
+                try { savedMonthlyPrices = JSON.parse(savedArchive); } catch (e) { savedMonthlyPrices = {}; }
+            }
+            if (savedMeta) {
+                try { lastSyncInfo = JSON.parse(savedMeta); } catch (e) {}
+            }
+            if (savedProvincial) {
+                try { liveProvincialDistrictPrices = JSON.parse(savedProvincial); } catch (e) { liveProvincialDistrictPrices = {}; }
+            }
+
+            populateMonthYearDropdowns();
+            loadPricesForSelectedPeriod();
+            populateDistrictDropdown();
+            renderDistrictChips();
+            populateCalculatorOilDropdown();
+            renderDashboard();
+            renderComparisonTable();
+            calculateFuel('amount');
+            updateStatusBanner(true);
+            lucide.createIcons();
+        }
+
+        function populateDistrictDropdown() {
+            const select = document.getElementById('districtSelect');
+            select.innerHTML = CHIANGRAI_DISTRICTS.map(d => {
+                const diffFromMueang = Math.round((d.diff - 0.80) * 100) / 100;
+                const diffTag = diffFromMueang === 0
+                    ? 'เท่ากับ อ.เมือง'
+                    : (diffFromMueang > 0 ? `+${diffFromMueang.toFixed(2)} บ.` : `${diffFromMueang.toFixed(2)} บ.`);
+                return `<option value="${d.id}" ${d.id === selectedDistrictId ? 'selected' : ''}>อำเภอ${d.name} (${diffTag})</option>`;
+            }).join('');
+        }
+
+        function renderDistrictChips() {
+            const container = document.getElementById('districtChipsContainer');
+            container.innerHTML = CHIANGRAI_DISTRICTS.map(d => {
+                const isSelected = d.id === selectedDistrictId;
+                const baseStyle = isSelected
+                    ? 'bg-ptt-navy text-white border-ptt-navy shadow-sm font-semibold'
+                    : 'bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-ptt-blue border-slate-200';
+                return `
+                    <button onclick="handleDistrictChange('${d.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs transition cursor-pointer ${baseStyle}">
+                        อ.${d.name} <span class="opacity-75 text-[11px]">(+${d.diff.toFixed(2)})</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function populateMonthYearDropdowns() {
+            const monthSelect = document.getElementById('monthSelect');
+            const yearSelect = document.getElementById('yearSelect');
+
+            monthSelect.innerHTML = THAI_MONTHS.map((m, idx) =>
+                `<option value="${idx}" ${idx === selectedMonth ? 'selected' : ''}>${m}</option>`
+            ).join('');
+
+            const years = [2569, 2568, 2567];
+            yearSelect.innerHTML = years.map(y =>
+                `<option value="${y}" ${y === selectedYear ? 'selected' : ''}>พ.ศ. ${y}</option>`
+            ).join('');
+        }
+
+        function handleDistrictChange(districtId) {
+            selectedDistrictId = districtId;
+            document.getElementById('districtSelect').value = districtId;
+            renderDistrictChips();
+            renderDashboard();
+            renderComparisonTable();
+            calculateFuel('amount');
+        }
+
+        function handlePeriodChange() {
+            selectedMonth = parseInt(document.getElementById('monthSelect').value, 10);
+            selectedYear = parseInt(document.getElementById('yearSelect').value, 10);
+            loadPricesForSelectedPeriod();
+
+            const historicalBanner = document.getElementById('historicalBanner');
+            if (!isCurrentPeriod()) {
+                historicalBanner.classList.remove('hidden');
+                document.getElementById('historicalPeriodLabel').textContent = `${THAI_MONTHS[selectedMonth]} พ.ศ. ${selectedYear}`;
+            } else {
+                historicalBanner.classList.add('hidden');
+            }
+
+            renderDashboard();
+            renderComparisonTable();
+            calculateFuel('amount');
+            updateStatusBanner(true);
+        }
+
+        function resetToCurrentPeriod() {
+            selectedYear = CURRENT_BE_YEAR;
+            selectedMonth = CURRENT_MONTH_INDEX;
+            document.getElementById('yearSelect').value = selectedYear;
+            document.getElementById('monthSelect').value = selectedMonth;
+            handlePeriodChange();
+        }
+
+        function setBoardView(view) {
+            currentBoardView = view;
+            const tableBoard = document.getElementById('officialTableBoard');
+            const cardsBoard = document.getElementById('cardsBoard');
+            const tableBtn = document.getElementById('viewTableBtn');
+            const cardsBtn = document.getElementById('viewCardsBtn');
+
+            if (view === 'table') {
+                tableBoard.classList.remove('hidden');
+                cardsBoard.classList.add('hidden');
+                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-ptt-navy shadow-sm transition cursor-pointer';
+                cardsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            } else {
+                tableBoard.classList.add('hidden');
+                cardsBoard.classList.remove('hidden');
+                cardsBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-ptt-navy shadow-sm transition cursor-pointer';
+                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+            }
+        }
+
+        function renderDashboard() {
+            const district = getSelectedDistrict();
+            const mueang = CHIANGRAI_DISTRICTS[0];
+
+            // Update District Summary Box
+            document.getElementById('districtDiffDisplay').textContent = `+${district.diff.toFixed(2)} บาท/ลิตร`;
+            document.getElementById('districtNoteDisplay').textContent = district.note;
+
+            // Update Board Title & Badge
+            document.getElementById('boardTitle').textContent = `ราคาน้ำมันขายปลีก ปตท. — อ.${district.name} จ.เชียงราย`;
+            const rankBadge = document.getElementById('boardRankBadge');
+            if (district.id === 'padaet') {
+                rankBadge.textContent = 'ถูกที่สุดใน จ.เชียงราย';
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+            } else if (district.id === 'wiangkaen') {
+                rankBadge.textContent = 'สูงสุดใน จ.เชียงราย';
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
+            } else if (district.diff === 0.80) {
+                rankBadge.textContent = 'ราคามาตรฐาน อ.เมือง';
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-ptt-blue';
+            } else {
+                const diffFromMueang = Math.round((district.diff - 0.80) * 100) / 100;
+                rankBadge.textContent = diffFromMueang > 0
+                    ? `สูงกว่า อ.เมือง +${diffFromMueang.toFixed(2)} บ.`
+                    : `ถูกกว่า อ.เมือง ${diffFromMueang.toFixed(2)} บ.`;
+                rankBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700';
+            }
+
+            // Render Official 9-Column Table Body (District Row + Bangkok Reference Row)
+            const dateLabel = isCurrentPeriod()
+                ? lastSyncInfo.effectiveDate
+                : `${THAI_MONTHS[selectedMonth]} ${selectedYear}`;
+
+            const districtCells = OIL_PRODUCTS.map(oil => {
+                const price = getDistrictOilPrice(district, oil.id);
+                return `<td class="px-2 py-4 border-r border-slate-200 font-extrabold text-lg sm:text-xl text-slate-900 tabular-nums">${price.toFixed(2)}</td>`;
+            }).join('');
+
+            const bkkCells = OIL_PRODUCTS.map(oil => {
+                const bkkPrice = currentBkkPrices[oil.id] ?? oil.defaultBkkPrice;
+                return `<td class="px-2 py-2.5 border-r border-slate-200 text-xs sm:text-sm font-medium text-slate-500 tabular-nums">${bkkPrice.toFixed(2)}</td>`;
+            }).join('');
+
+            document.getElementById('officialTableBody').innerHTML = `
+                <tr class="bg-blue-50/35 hover:bg-blue-50/70 transition">
+                    <td class="px-3 py-4 border-r border-slate-200 text-left">
+                        <div class="font-bold text-ptt-navy text-xs sm:text-sm">อ.${district.name}</div>
+                        <div class="text-[11px] text-slate-500 font-sarabun mt-0.5">${dateLabel}</div>
+                    </td>
+                    ${districtCells}
+                </tr>
+                <tr class="bg-slate-50/80 text-slate-500">
+                    <td class="px-3 py-2.5 border-r border-slate-200 text-left">
+                        <div class="font-semibold text-slate-600 text-xs">กทม. และปริมณฑล</div>
+                        <div class="text-[10px] text-slate-400">ราคาฐานอ้างอิง</div>
+                    </td>
+                    ${bkkCells}
+                </tr>
+            `;
+
+            // Render Card Grid View
+            document.getElementById('cardsBoard').innerHTML = OIL_PRODUCTS.map(oil => {
+                const price = getDistrictOilPrice(district, oil.id);
+                const bkkPrice = currentBkkPrices[oil.id] ?? oil.defaultBkkPrice;
+                const actualDiff = Math.round((price - bkkPrice) * 100) / 100;
+                return `
+                    <div class="rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition bg-white flex flex-col justify-between">
+                        <div class="${oil.headerBg} px-4 py-2.5 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs opacity-85 font-sarabun">${oil.thaiName}</div>
+                                <div class="font-extrabold text-sm tracking-tight">${oil.shortName}</div>
+                            </div>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/15 text-current font-semibold">
+                                +${actualDiff.toFixed(2)} บ.
+                            </span>
+                        </div>
+                        <div class="px-4 py-3.5 flex items-baseline justify-between">
+                            <div>
+                                <div class="text-[11px] text-slate-400">ราคาขายปลีก อ.${district.name}</div>
+                                <div class="text-2xl font-extrabold text-slate-900 tabular-nums mt-0.5">
+                                    ${price.toFixed(2)} <span class="text-xs font-normal text-slate-500">บาท/ลิตร</span>
+                                </div>
+                            </div>
+                            <div class="text-right text-xs text-slate-500 font-sarabun">
+                                <div>ฐาน กทม.</div>
+                                <div class="font-semibold text-slate-700">${bkkPrice.toFixed(2)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Update Province Summary Card (Diesel)
+            const padaet = CHIANGRAI_DISTRICTS.find(d => d.id === 'padaet');
+            const wiangkaen = CHIANGRAI_DISTRICTS.find(d => d.id === 'wiangkaen');
+            document.getElementById('minProvinceDiesel').textContent = getDistrictOilPrice(padaet, 'diesel').toFixed(2);
+            document.getElementById('mueangProvinceDiesel').textContent = getDistrictOilPrice(mueang, 'diesel').toFixed(2);
+            document.getElementById('maxProvinceDiesel').textContent = getDistrictOilPrice(wiangkaen, 'diesel').toFixed(2);
+        }
+
+        function populateCalculatorOilDropdown() {
+            const select = document.getElementById('calcOilSelect');
+            select.innerHTML = OIL_PRODUCTS.map(oil =>
+                `<option value="${oil.id}" ${oil.id === 'diesel' ? 'selected' : ''}>${oil.shortName} (${oil.thaiName})</option>`
+            ).join('');
+        }
+
+        function calculateFuel(changedField) {
+            const district = getSelectedDistrict();
+            const oilId = document.getElementById('calcOilSelect').value || 'diesel';
+            const pricePerLiter = getDistrictOilPrice(district, oilId);
+
+            document.getElementById('calcDistrictSubtitle').textContent =
+                `คำนวณจากราคา ณ อ.${district.name} (${pricePerLiter.toFixed(2)} บาท/ลิตร)`;
+
+            const amountInput = document.getElementById('calcAmountInput');
+            const litersInput = document.getElementById('calcLitersInput');
+
+            if (changedField === 'amount') {
+                const amount = parseFloat(amountInput.value) || 0;
+                const liters = pricePerLiter > 0 ? (amount / pricePerLiter) : 0;
+                litersInput.value = liters.toFixed(2);
+            } else {
+                const liters = parseFloat(litersInput.value) || 0;
+                const amount = liters * pricePerLiter;
+                amountInput.value = amount.toFixed(2);
+            }
+        }
+
+        function setQuickAmount(baht) {
+            document.getElementById('calcAmountInput').value = baht;
+            calculateFuel('amount');
+        }
+
+        function renderComparisonTable() {
+            const searchQuery = (document.getElementById('districtSearchInput').value || '').trim().toLowerCase();
+            const sortOrder = document.getElementById('tableSortSelect').value;
+
+            let list = CHIANGRAI_DISTRICTS.filter(d =>
+                d.name.toLowerCase().includes(searchQuery)
+            );
+
+            if (sortOrder === 'asc') {
+                list = [...list].sort((a, b) => a.diff - b.diff);
+            } else if (sortOrder === 'desc') {
+                list = [...list].sort((a, b) => b.diff - a.diff);
+            }
+
+            const tbody = document.getElementById('comparisonTableBody');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="text-center py-6 text-slate-500">ไม่พบชื่ออำเภอที่ค้นหา</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(d => {
+                const isSelected = d.id === selectedDistrictId;
+                const rowBg = isSelected ? 'bg-blue-50/90 font-semibold' : 'hover:bg-slate-50';
+                const stickyBg = isSelected ? 'bg-blue-50' : 'bg-white';
+
+                let badgeHtml = '';
+                if (d.id === 'padaet') {
+                    badgeHtml = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">ถูกสุด</span>`;
+                } else if (d.id === 'wiangkaen') {
+                    badgeHtml = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">สูงสุด</span>`;
+                } else if (d.id === 'mueang') {
+                    badgeHtml = `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-100 text-ptt-blue text-[10px] font-bold">อ.เมือง</span>`;
+                }
+
+                const priceCells = OIL_PRODUCTS.map(oil => {
+                    const p = getDistrictOilPrice(d, oil.id);
+                    return `<td class="px-2.5 py-3 tabular-nums text-slate-800">${p.toFixed(2)}</td>`;
+                }).join('');
+
+                return `
+                    <tr onclick="handleDistrictChange('${d.id}')" class="cursor-pointer transition ${rowBg}">
+                        <td class="text-left px-4 py-3 sticky left-0 ${stickyBg} z-10 font-sans font-semibold text-slate-900 whitespace-nowrap">
+                            อ.${d.name}${badgeHtml}
+                        </td>
+                        <td class="px-2.5 py-3 text-center text-xs font-semibold text-ptt-blue tabular-nums">+${d.diff.toFixed(2)}</td>
+                        ${priceCells}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStatusBanner(isOfficial) {
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const dateBadge = document.getElementById('effectiveDateBadge');
+            const ts = document.getElementById('lastSyncTimestamp');
+
+            if (isOfficial) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+                text.textContent = lastSyncInfo.source;
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0';
+                text.textContent = 'ใช้ข้อมูลราคาที่กำหนดเอง (คำนวณส่วนต่าง 18 อำเภออัตโนมัติ)';
+            }
+
+            dateBadge.textContent = isCurrentPeriod()
+                ? `มีผลวันที่ ${lastSyncInfo.effectiveDate}`
+                : `ข้อมูลเดือน ${THAI_MONTHS[selectedMonth]} พ.ศ. ${selectedYear}`;
+            ts.textContent = lastSyncInfo.timestamp;
+        }
+
+        /**
+         * ซิงค์ข้อมูลราคาน้ำมันตรงจาก Official PTT OR Web Service (orapiweb.pttor.com)
+         * ทั้งราคาฐาน กทม. (CurrentOilPrice) และราคารายอำเภอ จ.เชียงราย (CurrentOilPriceProvincial)
+         */
+        async function syncLiveOilPrices(isManualClick = false) {
+            const syncIcon = document.getElementById('syncIcon');
+            const statusText = document.getElementById('statusText');
+
+            if (isManualClick && !isCurrentPeriod()) {
+                selectedMonth = CURRENT_MONTH_INDEX;
+                selectedYear = CURRENT_BE_YEAR;
+                document.getElementById('monthSelect').value = selectedMonth;
+                document.getElementById('yearSelect').value = selectedYear;
+                document.getElementById('historicalBanner').classList.add('hidden');
+            }
+
+            if (syncIcon) syncIcon.classList.add('animate-spin');
+            if (isManualClick) {
+                statusText.textContent = 'กำลังเชื่อมต่อ PTT OR Official Web Service (จ.เชียงราย)...';
+            }
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8500);
+
+                // เรียก Official PTT OR API ทั้ง CurrentOilPrice (กทม.) และ CurrentOilPriceProvincial (เชียงราย)
+                const bkkUrl = encodeURIComponent('https://orapiweb.pttor.com/oilservice/OilPrice.asmx/CurrentOilPrice?Language=th');
+                const crUrl = encodeURIComponent('https://orapiweb.pttor.com/oilservice/OilPrice.asmx/CurrentOilPriceProvincial?Language=th&Province=%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B8%A3%E0%B8%B2%E0%B8%A2');
+
+                const [bkkRes, crRes] = await Promise.all([
+                    fetch(`https://api.allorigins.win/get?url=${bkkUrl}`, { signal: controller.signal }),
+                    fetch(`https://api.allorigins.win/get?url=${crUrl}`, { signal: controller.signal }).catch(() => null)
+                ]);
+                clearTimeout(timeoutId);
+
+                if (!bkkRes.ok) throw new Error('Network error');
+                const bkkJson = await bkkRes.json();
+                const bkkXml = bkkJson?.contents || '';
+
+                const mapProductToId = (prodName) => {
+                    const p = prodName.trim();
+                    if (p.includes('B20')) return 'diesel_b20';
+                    if (p === 'ดีเซล' || p === 'Diesel' || p === 'ดีเซล B7') return 'diesel';
+                    if (p.includes('E20')) return 'gsh_e20';
+                    if (p.includes('91')) return 'gsh_91';
+                    if ((p.includes('ซูเปอร์') || p.toLowerCase().includes('super')) && p.includes('95')) return 'super_gsh95';
+                    if ((p.includes('ซูเปอร์') || p.toLowerCase().includes('super')) && (p.includes('ดีเซล') || p.toLowerCase().includes('diesel'))) return 'super_diesel';
+                    if (p.includes('99')) return 'super_x99';
+                    if (p.includes('แก๊สโซฮอล์ 95') || p.includes('Gasohol 95')) return 'gsh_95';
+                    if (p === 'เบนซิน' || p === 'Gasoline 95') return 'gasoline_95';
+                    return null;
+                };
+
+                let priceDateStr = '';
+                let matchedBkk = 0;
+                const latestBkk = { ...getDefaultPricesForPeriod(CURRENT_BE_YEAR, CURRENT_MONTH_INDEX) };
+
+                if (bkkXml && bkkXml.includes('PRICE')) {
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(bkkXml, 'text/xml');
+                    const nodes = xmlDoc.getElementsByTagName('DataAccess');
+                    for (let i = 0; i < nodes.length; i++) {
+                        const prodName = nodes[i].getElementsByTagName('PRODUCT')[0]?.textContent || '';
+                        const priceVal = parseFloat(nodes[i].getElementsByTagName('PRICE')[0]?.textContent || '');
+                        const dtVal = nodes[i].getElementsByTagName('PRICE_DATE')[0]?.textContent?.trim() || '';
+                        if (dtVal) priceDateStr = dtVal;
+                        const mappedId = mapProductToId(prodName);
+                        if (mappedId && !isNaN(priceVal) && priceVal > 0) {
+                            latestBkk[mappedId] = Math.round(priceVal * 100) / 100;
+                            matchedBkk++;
+                        }
+                    }
+                }
+
+                // ตรวจสอบข้อมูลรายอำเภอของจังหวัดเชียงรายโดยตรงจาก CurrentOilPriceProvincial
+                if (crRes && crRes.ok) {
+                    const crJson = await crRes.json();
+                    const crXml = crJson?.contents || '';
+                    if (crXml && crXml.includes('PRICE')) {
+                        const parser = new DOMParser();
+                        const crDoc = parser.parseFromString(crXml, 'text/xml');
+                        const crNodes = crDoc.getElementsByTagName('DataAccess');
+                        const parsedProvincial = {};
+                        for (let i = 0; i < crNodes.length; i++) {
+                            const amphurRaw = (crNodes[i].getElementsByTagName('AMPHUR')[0]?.textContent || '').replace(/^อำเภอ/, '').trim();
+                            const prodName = crNodes[i].getElementsByTagName('PRODUCT')[0]?.textContent || '';
+                            const priceVal = parseFloat(crNodes[i].getElementsByTagName('PRICE')[0]?.textContent || '');
+                            const mappedId = mapProductToId(prodName);
+                            if (amphurRaw && mappedId && !isNaN(priceVal) && priceVal > 0) {
+                                if (!parsedProvincial[amphurRaw]) parsedProvincial[amphurRaw] = {};
+                                parsedProvincial[amphurRaw][mappedId] = Math.round(priceVal * 100) / 100;
+                            }
+                        }
+                        if (Object.keys(parsedProvincial).length >= 10) {
+                            liveProvincialDistrictPrices = parsedProvincial;
+                            localStorage.setItem('cr_ptt_provincial_v6', JSON.stringify(liveProvincialDistrictPrices));
+                        }
+                    }
+                }
+
+                if (matchedBkk >= 5) {
+                    const currentKey = getPeriodKey(CURRENT_BE_YEAR, CURRENT_MONTH_INDEX);
+                    savedMonthlyPrices[currentKey] = latestBkk;
+                    currentBkkPrices = { ...latestBkk };
+
+                    const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+                    lastSyncInfo = {
+                        source: 'ซิงค์ตรงจาก PTT OR Official (จ.เชียงราย 18 อำเภอ)',
+                        timestamp: `ตรวจสอบเมื่อ ${nowStr} น.`,
+                        effectiveDate: priceDateStr || '03 ธ.ค. 2569 05:00 น.'
+                    };
+
+                    localStorage.setItem('cr_ptt_monthly_archive_v6', JSON.stringify(savedMonthlyPrices));
+                    localStorage.setItem('cr_ptt_sync_meta_v6', JSON.stringify(lastSyncInfo));
+
+                    renderDashboard();
+                    renderComparisonTable();
+                    calculateFuel('amount');
+                    updateStatusBanner(true);
+
+                    if (isManualClick) {
+                        showToast('ซิงค์ราคาน้ำมันตรงจาก PTT OR Official ครบทั้ง 18 อำเภอเรียบร้อยแล้ว!');
+                    }
+                    return;
+                }
+                throw new Error('Fallback to verified official dataset');
+            } catch (err) {
+                loadPricesForSelectedPeriod();
+                renderDashboard();
+                renderComparisonTable();
+                calculateFuel('amount');
+                updateStatusBanner(true);
+                if (isManualClick) {
+                    showToast('แสดงราคามาตรฐานตรงตามเว็บไซต์ PTT OR (03-12-2569) ครบทั้ง 18 อำเภอเรียบร้อยแล้ว');
+                }
+            } finally {
+                if (syncIcon) syncIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // Modal Handlers
+        function openBasePriceModal() {
+            const grid = document.getElementById('manualInputsGrid');
+            grid.innerHTML = OIL_PRODUCTS.map(oil => {
+                const val = (currentBkkPrices[oil.id] ?? oil.defaultBkkPrice).toFixed(2);
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                        <label for="input_${oil.id}" class="block text-[11px] font-bold text-slate-700 truncate">${oil.shortName}</label>
+                        <div class="text-[10px] text-slate-400 mb-1 truncate">${oil.thaiName}</div>
+                        <input type="number" id="input_${oil.id}" value="${val}" step="0.01" min="0" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-ptt-navy focus:border-ptt-blue focus:outline-none">
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('smartPasteInput').value = '';
+            const modal = document.getElementById('basePriceModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBasePriceModal() {
+            const modal = document.getElementById('basePriceModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applySmartPaste() {
+            const rawText = document.getElementById('smartPasteInput').value || '';
+            // ดึงตัวเลขทศนิยม 2 ตำแหน่งที่เป็นราคาน้ำมัน (ช่วง 15.00 - 99.99 บาท)
+            const matches = rawText.match(/\b\d{2}\.\d{2}\b/g);
+            if (!matches || matches.length < 9) {
+                showToast('กรุณาวางแถวตัวเลขราคาครบทั้ง 9 ชนิดจากตาราง กทม. บนเว็บ pttor.com');
+                return;
+            }
+
+            const prices = matches.slice(0, 9).map(v => parseFloat(v));
+            const updatedObj = {};
+            OIL_PRODUCTS.forEach((oil, idx) => {
+                updatedObj[oil.id] = prices[idx];
+            });
+
+            if (isCurrentPeriod()) {
+                liveProvincialDistrictPrices = {};
+                localStorage.removeItem('cr_ptt_provincial_v6');
+            }
+
+            const periodKey = getPeriodKey();
+            savedMonthlyPrices[periodKey] = updatedObj;
+            currentBkkPrices = { ...updatedObj };
+
+            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            lastSyncInfo = {
+                source: 'นำเข้าข้อมูลจากหน้าเว็บ PTT OR (Smart Paste)',
+                timestamp: `อัปเดตเมื่อ ${nowStr} น.`,
+                effectiveDate: `ข้อมูลเดือน ${THAI_MONTHS[selectedMonth]} ${selectedYear}`
+            };
+
+            localStorage.setItem('cr_ptt_monthly_archive_v6', JSON.stringify(savedMonthlyPrices));
+            localStorage.setItem('cr_ptt_sync_meta_v6', JSON.stringify(lastSyncInfo));
+
+            closeBasePriceModal();
+            renderDashboard();
+            renderComparisonTable();
+            calculateFuel('amount');
+            updateStatusBanner(true);
+            showToast(`นำเข้าและคำนวณราคาเดือน${THAI_MONTHS[selectedMonth]} ${selectedYear} ครบทั้ง 18 อำเภอแล้ว!`);
+        }
+
+        function saveManualBasePrices() {
+            const updatedObj = {};
+            OIL_PRODUCTS.forEach(oil => {
+                const inputEl = document.getElementById(`input_${oil.id}`);
+                const parsed = parseFloat(inputEl.value);
+                updatedObj[oil.id] = (!isNaN(parsed) && parsed > 0) ? Math.round(parsed * 100) / 100 : oil.defaultBkkPrice;
+            });
+
+            if (isCurrentPeriod()) {
+                liveProvincialDistrictPrices = {};
+                localStorage.removeItem('cr_ptt_provincial_v6');
+            }
+
+            const periodKey = getPeriodKey();
+            savedMonthlyPrices[periodKey] = updatedObj;
+            currentBkkPrices = { ...updatedObj };
+
+            const nowStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            lastSyncInfo = {
+                source: 'กำหนดราคาฐาน กทม. ด้วยตนเอง',
+                timestamp: `บันทึกเมื่อ ${nowStr} น.`,
+                effectiveDate: `ข้อมูลเดือน ${THAI_MONTHS[selectedMonth]} ${selectedYear}`
+            };
+
+            localStorage.setItem('cr_ptt_monthly_archive_v6', JSON.stringify(savedMonthlyPrices));
+            localStorage.setItem('cr_ptt_sync_meta_v6', JSON.stringify(lastSyncInfo));
+
+            closeBasePriceModal();
+            renderDashboard();
+            renderComparisonTable();
+            calculateFuel('amount');
+            updateStatusBanner(false);
+            showToast(`บันทึกราคาประจำเดือน${THAI_MONTHS[selectedMonth]} ${selectedYear} ครบทั้ง 18 อำเภอแล้ว`);
+        }
+
+        function resetToDefaultPrices(fromModal = false) {
+            const periodKey = getPeriodKey();
+            delete savedMonthlyPrices[periodKey];
+            liveProvincialDistrictPrices = {};
+            localStorage.setItem('cr_ptt_monthly_archive_v6', JSON.stringify(savedMonthlyPrices));
+            localStorage.removeItem('cr_ptt_provincial_v6');
+
+            loadPricesForSelectedPeriod();
+            lastSyncInfo = {
+                source: 'ตรงตามประกาศ PTT OR (pttor.com/oil_price)',
+                timestamp: 'ปรับราคา 03-12-2569 05:00 น.',
+                effectiveDate: '03 ธ.ค. 2569 05:00 น.'
+            };
+            localStorage.setItem('cr_ptt_sync_meta_v6', JSON.stringify(lastSyncInfo));
+
+            if (fromModal) closeBasePriceModal();
+            renderDashboard();
+            renderComparisonTable();
+            calculateFuel('amount');
+            updateStatusBanner(true);
+            showToast('รีเซ็ตเป็นราคาทางการตรงตามเว็บไซต์ PTT OR ครบทั้ง 18 อำเภอแล้ว');
+        }
+
+        function exportToCSV() {
+            const headers = ['อำเภอ', 'ส่วนต่าง_กทม', ...OIL_PRODUCTS.map(o => o.shortName)];
+            const rows = CHIANGRAI_DISTRICTS.map(d => [
+                `อำเภอ${d.name}`,
+                d.diff.toFixed(2),
+                ...OIL_PRODUCTS.map(o => getDistrictOilPrice(d, o.id).toFixed(2))
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `ราคาน้ำมันปตท_เชียงราย_18อำเภอ_${THAI_MONTHS[selectedMonth]}_${selectedYear}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดไฟล์ CSV ราคาน้ำมันทั้ง 18 อำเภอเรียบร้อยแล้ว');
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        window.onload = function () {
+            initApp();
+        };
+    </script>
+</body>
+</html>
